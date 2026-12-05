@@ -122,3 +122,62 @@ def test_admin_create_and_edit_product():
     assert res.status_code == 200
     got = client.get(f"/api/products/{pid}").json()
     assert got["price"] == 120_000
+
+
+def test_duplicate_lines_merged_and_over_stock_blocked():
+    # d06 stock 2; two lines of qty 2 must merge to 4 and be rejected
+    res = client.post(
+        "/api/orders",
+        json={
+            "name": "E",
+            "phone": "0901234567",
+            "email": "e@example.com",
+            "address": "x",
+            "items": [
+                {"product_id": "d06", "qty": 2},
+                {"product_id": "d06", "qty": 2},
+            ],
+        },
+    )
+    assert res.status_code == 422
+    # no order created, stock unchanged
+    assert client.get("/api/products/d06").json()["stock"] == 2
+    assert client.get("/api/orders").json() == []
+
+
+def test_duplicate_lines_merged_when_in_stock():
+    # d05 stock 8; 1 + 1 merges to 2
+    res = client.post(
+        "/api/orders",
+        json={
+            "name": "F",
+            "phone": "0901234567",
+            "email": "f@example.com",
+            "address": "x",
+            "items": [
+                {"product_id": "d05", "qty": 1},
+                {"product_id": "d05", "qty": 1},
+            ],
+        },
+    )
+    assert res.status_code == 201
+    code = res.json()["code"]
+    order = client.get(f"/api/orders/{code}").json()
+    assert len(order["items"]) == 1
+    assert order["items"][0]["qty"] == 2
+    assert client.get("/api/products/d05").json()["stock"] == 6
+
+
+def test_zero_qty_rejected():
+    res = client.post(
+        "/api/orders",
+        json={
+            "name": "G",
+            "phone": "0901234567",
+            "email": "g@example.com",
+            "address": "x",
+            "items": [{"product_id": "d09", "qty": 0}],
+        },
+    )
+    assert res.status_code == 422
+    assert client.get("/api/products/d09").json()["stock"] == 30

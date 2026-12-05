@@ -5,12 +5,15 @@ from datetime import datetime
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy import select, update
 
 from .db import ROOT, engine, order_items, orders, products
 from .rules import battery_error, shipping_fee, stock_error
 from ..seed import load as load_seed
+
+CATEGORIES = ["laptop", "dien-thoai", "may-tinh-bang", "phu-kien"]
+GRADES = ["A", "B", "C", "Parts"]
 
 
 @asynccontextmanager
@@ -33,6 +36,13 @@ class Item(BaseModel):
     product_id: str
     qty: int
 
+    @field_validator("qty")
+    @classmethod
+    def qty_valid(cls, v: int) -> int:
+        if v < 1:
+            raise ValueError("Số lượng phải là số nguyên dương.")
+        return v
+
 
 class OrderIn(BaseModel):
     name: str
@@ -51,6 +61,34 @@ class ProductIn(BaseModel):
     stock: int = 0
     description: str = ""
     image: str | None = None
+
+    @field_validator("name")
+    @classmethod
+    def name_not_blank(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Tên không được để trống.")
+        return v
+
+    @field_validator("category")
+    @classmethod
+    def category_valid(cls, v: str) -> str:
+        if v not in CATEGORIES:
+            raise ValueError("Loại không hợp lệ.")
+        return v
+
+    @field_validator("grade")
+    @classmethod
+    def grade_valid(cls, v: str) -> str:
+        if v not in GRADES:
+            raise ValueError("Grade không hợp lệ.")
+        return v
+
+    @field_validator("price", "stock")
+    @classmethod
+    def not_negative(cls, v: int) -> int:
+        if v < 0:
+            raise ValueError("Giá và tồn kho không được âm.")
+        return v
 
 
 def product_row(row) -> dict:
@@ -87,15 +125,18 @@ def meta():
 
 @app.get("/api/products")
 def list_products(search: str = "", category: str = "", grade: str = ""):
+    """Search is case-insensitive including Vietnamese, so it is done in Python."""
     q = select(products)
-    if search:
-        q = q.where(products.c.name.ilike(f"%{search}%"))
     if category:
         q = q.where(products.c.category == category)
     if grade:
         q = q.where(products.c.grade == grade)
     with engine.connect() as conn:
-        return [product_row(r) for r in conn.execute(q)]
+        rows = [product_row(r) for r in conn.execute(q)]
+    if search:
+        needle = search.strip().lower()
+        rows = [r for r in rows if needle in r["name"].lower()]
+    return rows
 
 
 @app.get("/api/products/{pid}")
@@ -128,7 +169,7 @@ def create_product(p: ProductIn):
         conn.execute(
             products.insert().values(
                 id=pid,
-                name=p.name,
+                name=p.name.strip(),
                 category=p.category,
                 grade=p.grade,
                 battery=p.battery,
@@ -156,7 +197,7 @@ def update_product(pid: str, p: ProductIn):
             update(products)
             .where(products.c.id == pid)
             .values(
-                name=p.name,
+                name=p.name.strip(),
                 category=p.category,
                 grade=p.grade,
                 battery=p.battery,
@@ -208,18 +249,23 @@ def place_order(o: OrderIn):
     if not o.items:
         raise HTTPException(422, "Giỏ hàng trống.")
 
-    lines = []
+    # merge duplicate product lines, then validate stock per product
+    merged: dict[str, int] = {}
+    for it in o.items:
+        merged[it.product_id] = merged.get(it.product_id, 0) + it.qty
+
     with engine.begin() as conn:
-        for it in o.items:
+        lines = []
+        for pid, qty in merged.items():
             row = conn.execute(
-                select(products).where(products.c.id == it.product_id)
+                select(products).where(products.c.id == pid)
             ).first()
             if not row:
-                raise HTTPException(422, f"Sản phẩm {it.product_id} không tồn tại.")
-            err = stock_error(row.stock, it.qty)
+                raise HTTPException(422, f"Sản phẩm {pid} không tồn tại.")
+            err = stock_error(row.stock, qty)
             if err:
                 raise HTTPException(422, f"{row.name}: {err}")
-            lines.append((row, it.qty))
+            lines.append((row, qty))
 
         subtotal = sum(r.price * q for r, q in lines)
         shipping = shipping_fee(subtotal)
