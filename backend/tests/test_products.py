@@ -12,11 +12,11 @@ def setup_function():
 
 def test_search_is_case_insensitive():
     res = client.get("/api/products?search=macbook")
-    assert res.ok
+    assert res.status_code == 200
     assert [p["id"] for p in res.json()] == ["d01"]
 
     res = client.get("/api/products?search=MACBOOK")
-    assert res.ok
+    assert res.status_code == 200
     assert [p["id"] for p in res.json()] == ["d01"]
 
 
