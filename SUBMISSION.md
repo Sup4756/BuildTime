@@ -1,6 +1,6 @@
 # SUBMISSION
 
-- **Thí sinh**: (điền tên ngay dưới, chờ xác nhận)
+- **Thí sinh**: Nguyễn Quốc Thịnh
 - **Repo**: https://github.com/Sup4756/BuildTime
 - **URL mở app**: chạy `npm run dev` rồi mở http://localhost:5173
 
