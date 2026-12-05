@@ -27,6 +27,16 @@ export default function ProductPage() {
   if (!p) return <main className="page">Không tìm thấy sản phẩm.</main>;
 
   const canBuy = p.stock > 0;
+  const qtyOk = Number.isInteger(qty) && qty >= 1 && qty <= p.stock;
+
+  const addToCart = () => {
+    if (!qtyOk) {
+      setMsg(`Số lượng phải từ 1 đến ${p.stock}.`);
+      return;
+    }
+    if (add(p, qty)) setMsg("Đã thêm vào giỏ.");
+    else setMsg("Không thể thêm số lượng này.");
+  };
 
   return (
     <main className="page">
@@ -61,15 +71,15 @@ export default function ProductPage() {
               max={p.stock}
               value={qty}
               disabled={!canBuy}
-              onChange={(e) => setQty(Number(e.target.value))}
-            />
-            <button
-              disabled={!canBuy || qty > p.stock}
-              onClick={() => {
-                add(p, qty);
-                setMsg("Đã thêm vào giỏ.");
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                setQty(v);
+                if (!Number.isInteger(v) || v < 1 || v > p.stock)
+                  setMsg(`Số lượng phải từ 1 đến ${p.stock}.`);
+                else setMsg("");
               }}
-            >
+            />
+            <button disabled={!canBuy} onClick={addToCart}>
               Thêm vào giỏ
             </button>
           </div>

@@ -12,7 +12,7 @@ export default function Header() {
         <Link to="/admin/products">Sản phẩm (Admin)</Link>
         <Link to="/admin/orders">Đơn hàng (Admin)</Link>
         <Link to="/cart">
-          Giỏ hàng {count > 0 && <span className="cart-count">{count}</span>}
+          Giỏ hàng <span className="cart-count" data-testid="cart-count">{count}</span>
         </Link>
       </nav>
     </header>
