@@ -3,13 +3,13 @@
 ## Project Details
 - **Project Kind**: Greenfield
 - **Started On**: 2026-12-05T03:20:00Z
-- **Active Stage**: DEFINE - Delivery Planning (awaiting approval)
+- **Active Stage**: DELIVER - Build and Verify (independent-review fixes applied)
 - **Detail Level**: Lean
-- **Deadline**: 11:25 +07 (user will update if changed); form opens 11:00
-- **GitHub Repo**: https://github.com/Sup4756/BuildTime (origin)
+- **Deadline**: Hết tối 2026-12-05 (BTC cho phép thi cá nhân, gia hạn)
+- **GitHub Repo**: https://github.com/Sup4756/BuildTime (origin, main)
 
 ## Workspace Status
-- **Pre-existing Code**: No (only docs/, seed/, assets/, .kiro/)
+- **Pre-existing Code**: No (chỉ docs/, seed/, assets/, .kiro/ lúc bắt đầu)
 - **Codebase Analysis Needed**: No
 - **Workspace Root**: D:\AWS\take-ownership
 - **Runtimes**: Node v22.20.0, uv 0.13.13
@@ -26,14 +26,14 @@
 
 ## Stage Tracker
 - [x] Workspace Scan
-- [x] Requirements Analysis (Lean - intent check only; source = docs/requirements.md, complete)
-- [ ] Delivery Planning (plan presented, awaiting user approval)
-- [ ] DELIVER - Unit 1: Full app (backend + frontend + e2e, one unit per user request)
-- [ ] Build and Verify
-- [ ] SUBMISSION.md
+- [x] Requirements Analysis (Lean)
+- [x] Delivery Planning
+- [x] DELIVER - Unit 1: full app (backend, frontend, admin, e2e)
+- [x] Build and Verify (npm test: Vitest 2, pytest 20, e2e 1)
+- [x] SUBMISSION.md
+- [x] Independent-review fixes (postinstall, duplicate lines, unicode search, validation, cart guards, header count, e2e reset/assertions, persistence check)
 
 ## Notes
-- Stack fixed: FastAPI + uv, React/Vite TS, SQLite via SQLAlchemy Core.
-- Required first: store, cart, checkout, admin products, admin orders. No Extras, no Impeccable, no deploy.
-- Commit after each working part; push; verify ≥5 commits across ≥45 min in exam window — report honestly.
-- Ponytail lite active. Brand (docs/BRAND.md) from the start.
+- Clean-worktree install verified: `npm install` chạy `uv sync` tạo `.venv`, backend 20 tests pass.
+- Persistence verified: đơn sống sót qua restart; `npm run seed` reset (orders 0, stock 30, 10 products).
+- E2E mỗi lần chạy dùng DB riêng `data/e2e-<timestamp>.db`, chạy lặp độc lập 2 lần đều pass.
