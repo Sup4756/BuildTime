@@ -1,39 +1,42 @@
 # SUBMISSION
 
+- **Thí sinh**: (điền tên ngay dưới, chờ xác nhận)
 - **Repo**: https://github.com/Sup4756/BuildTime
-- **Ứng dụng**: Take Ownership — web shop bán máy đã qua sử dụng (laptop, điện thoại, máy tính bảng, phụ kiện) kèm grade và pin.
+- **URL mở app**: chạy `npm run dev` rồi mở http://localhost:5173
 
 ## Cách chạy
 
 ```bash
-npm install   # cài cả frontend lẫn backend (postinstall chạy uv sync)
-npm run dev   # chạy backend (8000) + frontend (5173)
+npm install   # cài frontend + backend (postinstall chạy uv sync)
+npm run dev   # backend 8000 + frontend 5173
 ```
 
-Mở http://localhost:5173. Lần đầu database tự nạp 10 sản phẩm từ `seed/seed-products.json`.
-
-- `npm run seed` — reset về dữ liệu mẫu, xóa mọi đơn hàng.
-- `npm test` — Vitest (2), pytest (14, gồm shipping, stock, tìm kiếm và lọc), Playwright e2e đặt đơn (1). Tất cả dùng database riêng.
+- `npm run seed` — reset về 10 sản phẩm mẫu, xóa mọi đơn.
+- `npm test` — Vitest (2), pytest (20: shipping, stock, gộp dòng trùng, tìm/lọc tiếng Việt, validate sản phẩm), Playwright e2e đặt đơn (1). Mỗi lần chạy e2e dùng database riêng.
 
 ## Phần bắt buộc
 
-- Trang chủ: grid 10 sản phẩm, ảnh, giá, badge grade, pin %; tìm theo tên (không phân biệt hoa thường), lọc loại và grade; hết hàng hiện "Hết hàng".
-- Trang chi tiết: ảnh, mô tả, giá, grade kèm nghĩa, thanh pin, tồn kho, chọn số lượng, thêm giỏ.
-- Giỏ hàng: số lượng hiện ở header (đếm từng unit), sửa số lượng, xóa dòng, tạm tính, vận chuyển, tổng. Giỏ sống sót qua refresh (localStorage).
-- Đặt hàng: 4 trường bắt buộc, lỗi hiện rõ, không tạo đơn khi thiếu. Backend là nguồn tính tiền: miễn vận chuyển từ 500.000 ₫, còn lại 30.000 ₫. Trang xác nhận hiện mã đơn và tổng.
-- Tồn kho: hết hàng hoặc vượt tồn không mua được; đặt đơn trừ tồn.
-- Admin: bảng sản phẩm (grade, pin), thêm/sửa sản phẩm (chọn ảnh có sẵn hoặc không ảnh); bảng đơn hàng mới nhất trước, có mã, khách, tổng, trạng thái.
-- Dữ liệu lưu server-side (SQLite), sống sót qua restart. `npm run seed` đưa về dữ liệu mẫu.
-- `npm test` chạy tất cả, mọi test pass. Không có lỗi console do ứng dụng.
+- Trang chủ: 10 sản phẩm, ảnh/giá/badge grade/pin; tìm không phân biệt hoa-thường tiếng Việt; lọc loại + grade; hết hàng hiện "Hết hàng".
+- Chi tiết: ảnh, mô tả, grade kèm nghĩa, thanh pin, tồn, số lượng có chặn (1 → tồn), thêm giỏ.
+- Giỏ: header luôn hiện số unit; sửa số lượng có chặn; xóa dòng; tạm tính/vận chuyển/tổng.
+- Đặt hàng: 4 trường bắt buộc; backend gộp dòng trùng sản phẩm rồi mới kiểm tồn; trừ tồn trong transaction; xác nhận hiện mã đơn và tổng.
+- Vận chuyển: miễn từ 500.000 ₫, còn lại 30.000 ₫; backend là nguồn tính tiền.
+- Admin: thêm/sửa sản phẩm (validate đủ); bảng đơn mới nhất trước.
+- Dữ liệu: SQLite server-side, kiểm chứng sống sót qua restart; `npm run seed` reset (đã kiểm chứng: orders 0, tồn về gốc).
+- `npm install` kiểm chứng trên worktree sạch: tự tạo `.venv`, backend chạy 20 tests.
+- E2E chạy lặp độc lập 2 lần, mỗi lần DB riêng, không console error.
 
-## Chưa làm (Extras, hết thời gian)
+## Extras đã làm
 
-- Sắp xếp theo giá/pin, tra cứu đơn theo số điện thoại, tổng quan admin, đổi trạng thái đơn, xóa sản phẩm, validate định dạng phone/email.
-- Không có phần nào của yêu cầu bắt buộc bị bỏ.
+- Cart persistence qua refresh (localStorage, e2e dựa vào nó).
+- Không làm extras khác (sắp xếp, tra cứu đơn, admin overview, đổi trạng thái, xóa sản phẩm, validate phone/email).
 
-## Stack
+## Hạn chế còn lại
 
-- Backend: Python 3.12, FastAPI, uvicorn, SQLAlchemy Core (không raw SQL), SQLite.
-- Frontend: React 18, TypeScript, Vite, react-router-dom.
-- E2E: Playwright (channel: chrome).
-- Brand: fonts Instrument Sans/Serif/JetBrains Mono, màu Sea Green/Marigold/Coral/Cerulean/Raspberry, panel bo góc không viền.
+- Không có ảnh chụp UI trong repo (chỉ favicon); brand áp qua CSS (fonts Google, bảng màu Sea Green/Marigold/Coral/Cerulean/Raspberry, panel bo góc).
+- E2E yêu cầu Chrome đã cài (channel: chrome theo đề) và cổng 5173/8000 trống.
+
+## Bằng chứng
+
+- Test: `npm test` 23 test pass (2 + 20 + 1).
+- Commit: ít nhất 5 commit trải 45 phút (7 commit 21:17–22:07 ngày 2026-12-05), thêm các commit hậu kiểm.
