@@ -13,7 +13,7 @@ npm run dev   # chạy backend (8000) + frontend (5173)
 Mở http://localhost:5173. Lần đầu database tự nạp 10 sản phẩm từ `seed/seed-products.json`.
 
 - `npm run seed` — reset về dữ liệu mẫu, xóa mọi đơn hàng.
-- `npm test` — Vitest (2), pytest (9, gồm shipping và stock), Playwright e2e đặt đơn (1). Tất cả dùng database riêng.
+- `npm test` — Vitest (2), pytest (14, gồm shipping, stock, tìm kiếm và lọc), Playwright e2e đặt đơn (1). Tất cả dùng database riêng.
 
 ## Phần bắt buộc
 
