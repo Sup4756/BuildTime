@@ -1,4 +1,5 @@
 import secrets
+from contextlib import asynccontextmanager
 from datetime import datetime
 
 from fastapi import FastAPI, HTTPException
@@ -11,7 +12,14 @@ from .db import ROOT, engine, order_items, orders, products
 from .rules import battery_error, shipping_fee, stock_error
 from ..seed import load as load_seed
 
-app = FastAPI(title="Take Ownership")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    load_seed()
+    yield
+
+
+app = FastAPI(title="Take Ownership", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -19,11 +27,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.mount("/seed", StaticFiles(directory=ROOT / "seed"), name="seed")
-
-
-@app.on_event("startup")
-def _seed():
-    load_seed()
 
 
 class Item(BaseModel):
